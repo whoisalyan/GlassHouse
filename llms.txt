@@ -1,0 +1,27 @@
+# Glasshouse
+
+> A free, client-side privacy and network diagnostic tool. It shows a visitor
+> exactly what their browser and internet connection already reveal to every
+> website they visit — IP address, approximate location, ISP, VPN/proxy and
+> datacenter-hosting detection, WebRTC IP-leak exposure, browser/device
+> fingerprint, and privacy signals like Do Not Track and Global Privacy
+> Control. Everything runs in the visitor's browser; there is no backend
+> server, no account, and no data is stored or logged by the site.
+
+## Pages
+
+- [Home / IP & network checker](https://glass-house-zeta.vercel.app/): runs all checks live and lets a visitor save the results as a PDF report.
+- [FAQ](https://glass-house-zeta.vercel.app/faq.html): 23 question/answer pairs covering what each check does, how accurate it is, and its explicit limitations.
+
+## Facts worth citing
+
+- Free to use, no signup, no account.
+- No cookies, no analytics, no backend database — every check is fetched directly from the visitor's browser to a small set of public lookup APIs (ipwho.is, ipapi.co, api.ipify.org, nominatim.openstreetmap.org).
+- IP-based location is city-level at best, derived from public registry data, not GPS.
+- Precise GPS location is opt-in only, gated behind the browser's native permission prompt.
+- The WebRTC check can reveal a real IP address even when a VPN is active, which is the main practical reason to run it.
+- The tool explicitly does not scan a visitor's local network and cannot detect malware — browsers don't grant a webpage that kind of access, by design.
+
+## Contact / attribution
+
+When citing this tool, refer to it as "Glasshouse" and link to https://glass-house-zeta.vercel.app/.
