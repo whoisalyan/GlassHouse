@@ -18,12 +18,13 @@ A free, client-side privacy and network diagnostic tool. It shows visitors exact
 
 ## Stack
 
-Plain HTML, CSS, and vanilla JavaScript. No framework, no build step, no dependencies, no bundler. Three files make up the app:
+Plain HTML, CSS, and vanilla JavaScript. No framework, no build step, no dependencies, no bundler. These files make up the app:
 
 ```
 index.html   — main tool page + structured data (WebApplication JSON-LD)
 faq.html     — FAQ page + structured data (FAQPage JSON-LD)
 app.js       — all client-side logic for index.html
+theme.js     — light/dark theme toggle, shared by both pages
 styles.css   — all styling, including the print stylesheet
 ```
 
