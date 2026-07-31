@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — Glasshouse</title>
+<meta name="description" content="Answers about what Glasshouse checks, how accurate each result is, and what it deliberately doesn't do — including the caveats.">
+<meta name="theme-color" content="#10151c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glasshouse">
+<meta property="og:title" content="FAQ — Glasshouse">
+<meta property="og:description" content="Answers about what Glasshouse checks, how accurate each result is, and what it deliberately doesn't do — including the caveats.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FAQ — Glasshouse">
+<meta name="twitter:description" content="Answers about what Glasshouse checks, how accurate each result is, and what it deliberately doesn't do — including the caveats.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310151c'/%3E%3Cpath d='M32 8 L54 24 V56 H10 V24 Z' fill='none' stroke='%234fd1c5' stroke-width='3'/%3E%3Cline x1='32' y1='8' x2='32' y2='56' stroke='%232a3542' stroke-width='2'/%3E%3Cline x1='10' y1='34' x2='54' y2='34' stroke='%232a3542' stroke-width='2'/%3E%3Ccircle cx='32' cy='20' r='3' fill='%23f2a93b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="brand">Glasshouse</a>
+  <a href="index.html" class="navlink">← Back to tool</a>
+</nav>
+
+<div class="wrap">
+
+  <header class="faq-hero">
+    <h1>Frequently asked questions</h1>
+    <p>Straight answers, including the caveats. If a check has a real limitation, it's explained here rather than left out.</p>
+  </header>
+
+  <div class="faq-section">
+    <div class="faq-section-title">About this tool</div>
+
+    <details class="faq-item">
+      <summary>What does this tool actually do?</summary>
+      <div class="faq-answer">It shows you the information your browser and internet connection already hand over to every website you visit — your IP address, approximate location, network provider, device details, and a few privacy-relevant signals — all gathered and displayed directly in your browser. Nothing is scanned on your network, and nothing is scanned <em>for</em> you and stored elsewhere.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is this a "network scanner" or "vulnerability scanner"?</summary>
+      <div class="faq-answer">No, and we want to be upfront about that rather than let the name imply more than it delivers. Browsers deliberately don't allow a webpage to scan other devices on your network, check for open ports, or detect security vulnerabilities — that would require access browsers intentionally don't grant to websites, for the same reason you wouldn't want a random site probing your home router. This tool only ever reports on <strong>your own device and connection</strong>, the way any website already can.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Who built this, and why is it free?</summary>
+      <div class="faq-answer">It's an independent, self-hosted tool with no backend server — every check runs as code in your browser, calling a small number of free, public lookup services. There's no infrastructure cost to running it beyond hosting a static page, which is why it can stay free.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Does this work on mobile devices?</summary>
+      <div class="faq-answer">Yes. A few checks depend on features that aren't available on every browser (for example, the Network Information API for connection speed is Chromium-only, and some browsers restrict background details more than others), but the page itself is fully usable on phones and tablets, and each row says clearly when a value isn't available rather than showing something misleading.</div>
+    </details>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq-section-title">Privacy &amp; data</div>
+
+    <details class="faq-item">
+      <summary>Do you store or log anything I see on this page?</summary>
+      <div class="faq-answer">No. There's no database and no backend for this tool to write to. Every value on the page is fetched by your browser, shown to you, and then gone the moment you close the tab. Reloading the page runs every check again from scratch.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Are you tracking my visits with analytics or cookies?</summary>
+      <div class="faq-answer">The page itself sets no cookies and runs no analytics script. If a future version of this site carries advertising, the ad network itself may set its own cookies as part of how it operates — that would be disclosed separately, since it's not something this page controls.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is my data sent to any third party?</summary>
+      <div class="faq-answer">Your browser makes direct requests to a handful of public lookup services to answer specific questions — for example, asking a geolocation registry "what location is this IP associated with." Those services see the request the same way they would if you'd visited them directly; this page doesn't add any tracking on top of that, and doesn't relay anything to a server of its own, because it doesn't have one.</div>
+    </details>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq-section-title">Location</div>
+
+    <details class="faq-item">
+      <summary>How accurate is the IP-based location?</summary>
+      <div class="faq-answer">Typically city-level at best, sometimes only region or country-level, because it's derived from public registry records about which organization owns a block of IP addresses — not from any direct measurement of where your device physically is. If you're on a VPN, mobile carrier network, or corporate connection, the location shown is likely to be your provider's infrastructure location, not your actual one.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Why does the precise GPS option ask for permission, and where does that data go?</summary>
+      <div class="faq-answer">Precise location uses your device's own Geolocation API, which every browser gates behind an explicit permission prompt — this page can't access it silently even if it wanted to. Once you approve it, the coordinates are used only to display your position and, if you're on that step, to look up a nearby address. They're never sent anywhere else or stored after you leave the page.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I trust the "nearest address" lookup?</summary>
+      <div class="faq-answer">It's a reasonable approximation from a public map database (OpenStreetMap), not a verified legal address — treat it as "roughly here," especially in rural areas or newer developments where the underlying map data may be sparse.</div>
+    </details>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq-section-title">Network &amp; VPN</div>
+
+    <details class="faq-item">
+      <summary>Why does VPN/Proxy detection sometimes say "not available from this provider"?</summary>
+      <div class="faq-answer">This tool checks multiple free IP-lookup services in order, and only some of them include VPN/proxy/hosting detection on their free tier. When the primary provider is unavailable and a fallback answers instead, that specific detail may not be included in the fallback's response — we show that honestly rather than guessing.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does "Hosting / Datacenter IP" mean, and why does it matter?</summary>
+      <div class="faq-answer">It flags whether your IP address belongs to a datacenter or cloud hosting provider rather than a typical home or mobile ISP. This is a normal, expected result if you're using a VPN, a cloud server, or certain proxy services — it's informational, not a judgment that something is wrong.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What is a WebRTC leak, and why should I care?</summary>
+      <div class="faq-answer">WebRTC is a browser feature for real-time audio/video and data connections. As a side effect, setting one up can reveal IP addresses your browser considers "yours" — sometimes including your real IP even while a VPN is active, because WebRTC can operate somewhat independently of how your regular traffic is routed. This matters mainly if you rely on a VPN specifically to hide your IP; for everyday browsing without that expectation, it's simply informational.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Why does my IPv6 check say "No" when I know my ISP supports IPv6?</summary>
+      <div class="faq-answer">The check works by trying to reach an IPv6-only address. If that attempt fails for any reason — no IPv6 route on this specific network, a VPN that only tunnels IPv4, a firewall in between — it reports "No," even if your ISP supports IPv6 elsewhere on your account. It's a best-effort connectivity test, not a certified diagnostic of your ISP's capabilities.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>My connection type and speed fields say "not exposed by this browser" — why?</summary>
+      <div class="faq-answer">That data comes from the Network Information API, which only Chromium-based browsers (Chrome, Edge, Opera, Brave) currently implement. Firefox and Safari don't expose it at all, as a deliberate privacy decision by those browser makers — so on those browsers, that's the accurate answer, not a bug.</div>
+    </details>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq-section-title">Fingerprinting &amp; privacy signals</div>
+
+    <details class="faq-item">
+      <summary>What is a canvas fingerprint, and should I be worried about it?</summary>
+      <div class="faq-answer">It's a value derived from tiny, near-invisible differences in how your specific device and browser render graphics — differences in graphics hardware, drivers, and font rendering mean the same drawing instructions can produce a subtly different result on different machines. Tracking scripts use this to help recognize a device across visits, even without cookies. This tool shows you the raw technique with no scoring attached — we deliberately don't claim "you're 1 in a million," because that claim would require a database of other visitors' fingerprints to compare against, and keeping one would contradict the whole point of a tool that stores nothing.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Does turning on Do Not Track actually stop tracking?</summary>
+      <div class="faq-answer">In practice, mostly no. Do Not Track is a request your browser can send, not a rule any site is obligated to follow, and most major sites and ad networks ignore it today. Some browsers, including Safari, have stopped sending it entirely for that reason. We show whether it's being sent because it's an honest data point, not because it's an effective protection on its own.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What is Global Privacy Control, and does it work?</summary>
+      <div class="faq-answer">It's a newer signal, similar in spirit to Do Not Track, that carries legal weight in some jurisdictions with specific privacy laws requiring sites to honor it. It's currently sent by default in browsers like Firefox, Brave, and DuckDuckGo's browser; Chrome and Safari don't send it by default as of this writing. Whether it's "working" depends on the laws that apply to you and whether the sites you visit are covered by them — this tool can only tell you whether your browser is sending the signal, not whether a given site respects it.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Why does the ad/tracker blocker check say "best-effort"?</summary>
+      <div class="faq-answer">It combines two detection techniques, neither of which lets any third-party code run on the page — checking if a decoy ad-shaped element gets hidden, and sending a network-only request toward a known ad-serving address to see if it gets intercepted — and neither is foolproof. Some blockers work in ways this page can't observe directly, and a blocker that only hides elements (without blocking the network request) can look different from one that blocks at the network level. We'd rather label it accurately as best-effort than imply a precision it doesn't have.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>My location/clock consistency check shows a mismatch — does that mean something is wrong?</summary>
+      <div class="faq-answer">Not necessarily. It means the timezone implied by your IP address doesn't match your device's system timezone. The two most common, entirely normal explanations are using a VPN (your IP looks like it's somewhere your device isn't) or simply having your system clock's timezone set manually to something other than your physical location. It's a data point worth knowing, not a diagnosis of a problem.</div>
+    </details>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq-section-title">Accuracy &amp; limitations</div>
+
+    <details class="faq-item">
+      <summary>Why do results differ across browsers or devices?</summary>
+      <div class="faq-answer">Because browsers genuinely differ in what they expose, by design — this is a real, intentional divergence in browser privacy defaults, not inconsistency in how this tool measures things. Chrome, Firefox, and Safari each make different tradeoffs about what a website is allowed to see, and this page reports whatever the browser you're using actually provides.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can this tool detect malware or hackers on my network?</summary>
+      <div class="faq-answer">No. That would require the kind of network-level access browsers specifically don't grant to webpages, for good reason — a website that could inspect your network for threats could just as easily be used to attack it. This tool is strictly a self-diagnostic about your own browser and connection, not a security or antivirus product.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What should I do if this page reveals something I'm not comfortable with?</summary>
+      <div class="faq-answer">It depends what you found. A VPN or hosting flag you didn't expect is worth checking against whatever VPN or proxy software you have running. A WebRTC leak while a VPN is active is worth reporting to that VPN provider, since many offer a setting or browser extension specifically to prevent it. For anything involving precise location, remember it's only ever visible if you tapped the button to reveal it in the first place — closing the tab is enough to stop sharing it further.</div>
+    </details>
+  </div>
+
+</div>
+
+</body>
+</html>

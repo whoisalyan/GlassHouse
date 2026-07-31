@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glasshouse — Check My IP, Location, VPN &amp; WebRTC Leak Test</title>
+<meta name="description" content="Check your IP address, location, ISP, VPN/proxy status, and WebRTC leaks — instantly, for free, entirely in your browser. No signup, no tracking, nothing stored.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#10151c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-XyPwImIosmxiVFDekXgKShCNvOsdY1Din6PRu7p2TxM='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://ipwho.is https://ipapi.co https://api.ipify.org https://api6.ipify.org https://nominatim.openstreetmap.org https://pagead2.googlesyndication.com stun:;">
+<link rel="canonical" href="https://your-glasshouse-url.example/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glasshouse">
+<meta property="og:url" content="https://your-glasshouse-url.example/">
+<meta property="og:title" content="Glasshouse — Check My IP, Location, VPN &amp; WebRTC Leak Test">
+<meta property="og:description" content="See your IP, location, network, device fingerprint, and WebRTC exposure the way any site would — run entirely in your browser, nothing stored.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Glasshouse — Check My IP, Location, VPN &amp; WebRTC Leak Test">
+<meta name="twitter:description" content="See your IP, location, network, device fingerprint, and WebRTC exposure the way any site would — run entirely in your browser, nothing stored.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310151c'/%3E%3Cpath d='M32 8 L54 24 V56 H10 V24 Z' fill='none' stroke='%234fd1c5' stroke-width='3'/%3E%3Cline x1='32' y1='8' x2='32' y2='56' stroke='%232a3542' stroke-width='2'/%3E%3Cline x1='10' y1='34' x2='54' y2='34' stroke='%232a3542' stroke-width='2'/%3E%3Ccircle cx='32' cy='20' r='3' fill='%23f2a93b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="dns-prefetch" href="https://ipwho.is">
+<link rel="dns-prefetch" href="https://ipapi.co">
+<link rel="dns-prefetch" href="https://api.ipify.org">
+<link rel="dns-prefetch" href="https://api6.ipify.org">
+<link rel="dns-prefetch" href="https://nominatim.openstreetmap.org">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Glasshouse","url":"https://your-glasshouse-url.example/","description":"Glasshouse shows you what your browser and connection already reveal to every site you visit — IP address, location, ISP, VPN/proxy and hosting detection, WebRTC leak exposure, and device fingerprint — checked entirely client-side in your browser, with nothing stored or sent to a server.","applicationCategory":"SecurityApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="topnav no-print">
+  <a href="index.html" class="brand">Glasshouse</a>
+  <a href="faq.html" class="navlink">FAQ</a>
+</nav>
+<div class="wrap">
+
+  <div class="print-meta" id="print-meta"></div>
+
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span> LIVE SIGNAL</div>
+    <h1>Here's what the web already knows about you — before you click anything.</h1>
+    <p class="sub">Every site you visit sees a version of this. This one just shows it back to you, run entirely in your browser. Nothing here is sent anywhere but the lookups needed to answer the question.</p>
+
+    <div class="readout">
+      <div>
+        <div class="ip-label">Public IP address</div>
+        <div class="ip-value skeleton" id="ip-value">Reading</div>
+        <div class="ip-loc" id="ip-loc">locating…</div>
+      </div>
+      <div class="led-row" id="led-row">
+        <div class="led" id="led-vpn"><i></i>VPN / Proxy</div>
+        <div class="led" id="led-hosting"><i></i>Hosting / Datacenter</div>
+        <div class="led" id="led-webrtc"><i></i>WebRTC exposure</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <div class="panel">
+      <h2>Location</h2>
+      <p class="desc">Derived from your IP address against a public geolocation registry — city-level accuracy, not GPS.</p>
+      <div class="rows" id="loc-rows">
+        <div class="row"><span class="k">City</span><span class="v skeleton" id="loc-city">loading</span></div>
+        <div class="row"><span class="k">Region</span><span class="v skeleton" id="loc-region">loading</span></div>
+        <div class="row"><span class="k">Country</span><span class="v skeleton" id="loc-country">loading</span></div>
+        <div class="row"><span class="k">Postal code</span><span class="v skeleton" id="loc-postal">loading</span></div>
+        <div class="row"><span class="k">Coordinates</span><span class="v skeleton" id="loc-coords">loading</span></div>
+        <div class="row"><span class="k">Timezone</span><span class="v skeleton" id="loc-tz">loading</span></div>
+      </div>
+      <button class="action no-print" id="btn-gps">Reveal precise GPS location</button>
+      <div class="rows gps-rows-hidden" id="gps-rows">
+        <div class="row"><span class="k">Exact coordinates</span><span class="v" id="gps-coords">—</span></div>
+        <div class="row"><span class="k">Accuracy</span><span class="v" id="gps-acc">—</span></div>
+        <div class="row"><span class="k">Nearest address</span><span class="v" id="gps-addr">—</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Network</h2>
+      <p class="desc">Your internet provider, network type, and whether your traffic looks like it's coming through a VPN or datacenter.</p>
+      <div class="rows">
+        <div class="row"><span class="k">ISP</span><span class="v skeleton" id="net-isp">loading</span></div>
+        <div class="row"><span class="k">Organization</span><span class="v skeleton" id="net-org">loading</span></div>
+        <div class="row"><span class="k">ASN</span><span class="v skeleton" id="net-asn">loading</span></div>
+        <div class="row"><span class="k">VPN / Proxy detected</span><span class="v" id="net-vpn">—</span></div>
+        <div class="row"><span class="k">Hosting / Datacenter IP</span><span class="v" id="net-hosting">—</span></div>
+        <div class="row"><span class="k">Connection type</span><span class="v" id="net-conn">—</span></div>
+        <div class="row"><span class="k">Estimated speed</span><span class="v" id="net-speed">—</span></div>
+        <div class="row"><span class="k">IPv6 reachable</span><span class="v skeleton" id="net-ipv6">checking</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Device &amp; browser</h2>
+      <p class="desc">The fingerprint your browser hands to every site automatically, no permission dialog required.</p>
+      <div class="rows">
+        <div class="row"><span class="k">Browser / OS (raw UA)</span><span class="v" id="dev-ua">—</span></div>
+        <div class="row"><span class="k">Platform</span><span class="v" id="dev-platform">—</span></div>
+        <div class="row"><span class="k">Screen</span><span class="v" id="dev-screen">—</span></div>
+        <div class="row"><span class="k">Color depth</span><span class="v" id="dev-color">—</span></div>
+        <div class="row"><span class="k">Language(s)</span><span class="v" id="dev-lang">—</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>WebRTC exposure check <span class="status-pill" id="webrtc-pill">scanning</span></h2>
+      <p class="desc">WebRTC can leak your real IP addresses directly from the browser, sometimes bypassing a VPN entirely. This runs a local scan — nothing leaves your machine except standard STUN requests.</p>
+      <div class="rows" id="webrtc-rows">
+        <div class="row"><span class="k">Scan status</span><span class="v skeleton" id="webrtc-status">scanning</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Privacy signals</h2>
+      <p class="desc">Small tells that reveal more than people expect — whether your clock and IP location actually agree, what tracking signals your browser sends by default, and whether a blocker is active.</p>
+      <div class="rows">
+        <div class="row"><span class="k">Location / clock consistency</span><span class="v skeleton" id="priv-tzmatch">checking</span></div>
+        <div class="row"><span class="k">Do Not Track signal</span><span class="v" id="priv-dnt">—</span></div>
+        <div class="row"><span class="k">Global Privacy Control</span><span class="v" id="priv-gpc">—</span></div>
+        <div class="row"><span class="k">Ad / tracker blocker</span><span class="v skeleton" id="priv-adblock">checking</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Canvas fingerprint</h2>
+      <p class="desc">A rough version of the technique tracking scripts use to recognize you without cookies, based on tiny rendering differences between devices. This is illustrative, not a uniqueness score — that would need a real database of other visitors to compare against, which this tool deliberately doesn't keep.</p>
+      <div class="rows">
+        <div class="row"><span class="k">Your rendering signature</span><span class="v" id="priv-canvas">—</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="report-actions no-print">
+    <button class="action" id="btn-pdf">Save report as PDF</button>
+  </div>
+
+  <footer>
+    <strong>How this works:</strong> every lookup on this page runs directly from your browser to public, free lookup services (no account, no key) — there is no backend server, no database, and nothing about this session is logged or stored anywhere by this site. Precise location is only requested if you tap the button, and stays on this page.
+  </footer>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
