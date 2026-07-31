@@ -328,9 +328,32 @@
   // Uses the browser's native print-to-PDF rather than a bundled PDF library, so the
   // report always reflects exactly what's on screen and no third-party script is needed.
   function stampPrintMeta(){
-    const el = $('print-meta');
-    if(!el) return;
-    el.textContent = `Glasshouse privacy report — generated ${new Date().toLocaleString()}`;
+    const ts = $('print-timestamp');
+    if(ts) ts.textContent = `Generated ${new Date().toLocaleString()}`;
+
+    const qf = $('print-quickfacts');
+    if(!qf) return;
+    qf.textContent = '';
+    const facts = [
+      ['IP address', $('ip-value') && $('ip-value').textContent],
+      ['Location', $('ip-loc') && $('ip-loc').textContent],
+      ['VPN / Proxy', $('net-vpn') && $('net-vpn').textContent],
+      ['WebRTC exposure', $('webrtc-pill') && $('webrtc-pill').textContent]
+    ];
+    facts.forEach(([label, value]) => {
+      if(!value) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'qf';
+      const k = document.createElement('div');
+      k.className = 'qf-k';
+      k.textContent = label;
+      const v = document.createElement('div');
+      v.className = 'qf-v';
+      v.textContent = value;
+      wrap.appendChild(k);
+      wrap.appendChild(v);
+      qf.appendChild(wrap);
+    });
   }
   window.addEventListener('beforeprint', stampPrintMeta);
   const pdfBtn = $('btn-pdf');

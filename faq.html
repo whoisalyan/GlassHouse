@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('glasshouse-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-24J04N3FP4"></script>
 <script>
@@ -17,7 +18,7 @@
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#10151c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-nFhEyUknHmLb28nsZg0Krkd41wfdvkjKIcM9e1fZC7k=' 'sha256-w3SyRpoB9n18a5spmrA7lnBNG3nvGla9Ahx0bL8xxbQ=' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-nFhEyUknHmLb28nsZg0Krkd41wfdvkjKIcM9e1fZC7k=' 'sha256-w3SyRpoB9n18a5spmrA7lnBNG3nvGla9Ahx0bL8xxbQ=' 'sha256-JC5Q+K3EFxUCLbiLRpaDFC9qlvoYBHP3+m7O70CoTXY=' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com;">
 <link rel="canonical" href="https://glass-house-zeta.vercel.app/faq.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glasshouse">
@@ -37,7 +38,13 @@
 <body>
 <nav class="topnav">
   <a href="index.html" class="brand">Glasshouse</a>
-  <a href="index.html" class="navlink">← Back to tool</a>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path></svg>
+    </button>
+    <a href="index.html" class="navlink">← Back to tool</a>
+  </div>
 </nav>
 
 <div class="wrap">
@@ -193,5 +200,6 @@
 
 </div>
 
+<script src="theme.js" defer></script>
 </body>
 </html>
