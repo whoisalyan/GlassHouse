@@ -169,6 +169,11 @@ h1 {
     box-shadow: 0 0 6px rgba(242, 101, 91, 0.7);
 }
 
+.led.maybe i {
+    background: var(--amber);
+    box-shadow: 0 0 6px rgba(242, 169, 59, 0.7);
+}
+
 /* ---------- Panels ---------- */
 .grid {
     display: grid;

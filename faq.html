@@ -121,7 +121,12 @@
 
     <details class="faq-item">
       <summary>Why does VPN/Proxy detection sometimes say "not available from this provider"?</summary>
-      <div class="faq-answer">This tool checks multiple free IP-lookup services in order, and only some of them include VPN/proxy/hosting detection on their free tier. When the primary provider is unavailable and a fallback answers instead, that specific detail may not be included in the fallback's response — we show that honestly rather than guessing.</div>
+      <div class="faq-answer">This tool checks multiple free IP-lookup services in order, and only some of them include VPN/proxy/hosting detection on their free tier. When the primary provider is unavailable and a fallback answers instead, that specific detail may not be included in the fallback's response — we show that honestly rather than guessing. When the ISP/org name still looks like datacenter or CDN infrastructure, we show a clearly-labeled heuristic guess instead of a flat "not available" — see the next question.</div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Why doesn't this detect the VPN I'm using?</summary>
+      <div class="faq-answer">VPN/proxy detection here comes from a third-party IP-reputation database that only recognizes IP ranges belonging to known <em>commercial</em> VPN services (NordVPN, ExpressVPN, and similar). A self-hosted VPN — a personal OpenVPN, Pritunl, or WireGuard server rented from an arbitrary hosting or CDN provider — has no entry in that database, so it correctly reports "no data" rather than falsely claiming "not a VPN." In that case we fall back to checking whether the ISP/org name itself reads like hosting or CDN infrastructure and label the result "Possibly" or "Unknown" (with an amber indicator) rather than a confirmed Yes/No — it's a real clue, not a certified detection.</div>
     </details>
 
     <details class="faq-item">

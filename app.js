@@ -10,6 +10,30 @@
     el.classList.add(on ? 'warn' : 'on');
   }
 
+  // Three-state variant (safe / flag / maybe) used where a heuristic guess needs to look
+  // visually distinct from a provider-confirmed result — see looksLikeHosting() below.
+  function ledState(id, state){
+    const el = $(id);
+    if(!el) return;
+    el.classList.remove('on','warn','maybe');
+    if(state === 'flag') el.classList.add('warn');
+    else if(state === 'maybe') el.classList.add('maybe');
+    else if(state === 'safe') el.classList.add('on');
+  }
+
+  // ---------------- Hosting/VPN heuristic (best-effort, secondary signal) ----------------
+  // Free VPN-detection databases only recognize IP ranges belonging to known commercial VPN
+  // services. A self-hosted VPN (a personal OpenVPN/Pritunl/WireGuard server rented from a small
+  // hosting or CDN provider) has no such entry, so the provider correctly reports "no data" rather
+  // than a false "not a VPN." When that happens, fall back to checking the ISP/org/domain name for
+  // hosting/datacenter/CDN language — it can't confirm VPN use, but it's a real, honestly-labeled
+  // clue: that kind of infrastructure is exactly where both public and private VPN exit points live.
+  const HOSTING_HINT = /hosting|hosted|data ?cent(?:er|re)|\bcolo(?:cation)?\b|dedicated server|\bvps\b|cdn|\bcloud\b|digitalocean|\blinode\b|\bvultr\b|\bovh\b|hetzner|leaseweb|\bscaleway\b|contabo|\bakamai\b|cloudflare|fastly/i;
+  function looksLikeHosting(){
+    const text = Array.prototype.slice.call(arguments).filter(Boolean).join(' ');
+    return text ? HOSTING_HINT.test(text) : false;
+  }
+
   function addRow(container, key, value){
     const row = document.createElement('div');
     row.className = 'row';
@@ -46,6 +70,7 @@
           isp: data.connection && data.connection.isp,
           org: data.connection && data.connection.org,
           asn: data.connection && data.connection.asn,
+          domain: data.connection && data.connection.domain,
           vpn: data.security ? !!(data.security.vpn || data.security.proxy || data.security.tor) : null,
           hosting: data.security ? !!data.security.hosting : null
         };
@@ -92,17 +117,30 @@
     setText('net-org', info.org);
     setText('net-asn', info.asn);
 
-    if(info.vpn === null){
-      setText('net-vpn', 'not available from this provider');
-    } else {
-      setText('net-vpn', info.vpn ? 'Yes' : 'No');
-      ledOn('led-vpn', info.vpn);
-    }
+    const hostingHint = looksLikeHosting(info.isp, info.org, info.domain);
+
     if(info.hosting === null){
-      setText('net-hosting', 'not available from this provider');
+      if(hostingHint){
+        setText('net-hosting', 'Possibly — no verdict from the provider, but the ISP/org name suggests datacenter or CDN infrastructure (heuristic, not confirmed)');
+        ledState('led-hosting', 'maybe');
+      } else {
+        setText('net-hosting', 'not available from this provider');
+      }
     } else {
       setText('net-hosting', info.hosting ? 'Yes' : 'No');
-      ledOn('led-hosting', info.hosting);
+      ledState('led-hosting', info.hosting ? 'flag' : 'safe');
+    }
+
+    if(info.vpn === null){
+      if(hostingHint){
+        setText('net-vpn', 'Unknown — the provider has no VPN classification for this IP, but it sits on datacenter/CDN infrastructure, which is where both commercial and self-hosted VPN servers typically run');
+        ledState('led-vpn', 'maybe');
+      } else {
+        setText('net-vpn', 'not available from this provider');
+      }
+    } else {
+      setText('net-vpn', info.vpn ? 'Yes' : 'No');
+      ledState('led-vpn', info.vpn ? 'flag' : 'safe');
     }
 
     // Location / clock consistency: does the IP-implied timezone match the system timezone?
