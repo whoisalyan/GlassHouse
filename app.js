@@ -55,6 +55,98 @@
     return fetch(url, Object.assign({}, opts, { signal: controller.signal })).finally(() => clearTimeout(timer));
   }
 
+  // ---------------- Privacy Score ----------------
+  // Combines signals already computed on this page into one 0-100 number. This is NOT a
+  // measure of "are you using a VPN" — it's a measure of how much passive tracking surface
+  // this specific browser session is leaving open right now: does WebRTC leak a real IP behind
+  // whatever's protecting your connection, is anything blocking trackers, and are you sending
+  // the two opt-in "please don't track me" signals browsers support. Weights are documented
+  // inline so the number is explainable, not a black box.
+  const SCORE_WEIGHTS = { webrtc: 35, adblock: 20, gpc: 15, dnt: 10, anon: 20 };
+  const scoreState = { webrtc: null, adblock: null, gpc: null, dnt: null, anon: null };
+
+  function scoreRowText(label, ok, note){
+    return { label, ok, note };
+  }
+
+  function computeScore(){
+    let total = 0;
+    const rows = [];
+
+    if(scoreState.webrtc === 'clean'){ total += SCORE_WEIGHTS.webrtc; rows.push(scoreRowText('WebRTC leak-free', true, 'No raw IP exposed')); }
+    else if(scoreState.webrtc === 'partial'){ total += SCORE_WEIGHTS.webrtc * 0.4; rows.push(scoreRowText('WebRTC leak-free', 'partial', 'Local network IP visible, no public leak')); }
+    else if(scoreState.webrtc === 'exposed'){ rows.push(scoreRowText('WebRTC leak-free', false, 'Raw IP exposed via WebRTC')); }
+    else { rows.push(scoreRowText('WebRTC leak-free', 'unknown', 'Still checking…')); }
+
+    if(scoreState.adblock === true){ total += SCORE_WEIGHTS.adblock; rows.push(scoreRowText('Ad / tracker blocker active', true, 'Detected (best-effort)')); }
+    else if(scoreState.adblock === false){ rows.push(scoreRowText('Ad / tracker blocker active', false, 'Not detected')); }
+    else { rows.push(scoreRowText('Ad / tracker blocker active', 'unknown', 'Still checking…')); }
+
+    if(scoreState.gpc === true){ total += SCORE_WEIGHTS.gpc; rows.push(scoreRowText('Global Privacy Control sent', true, 'Sent')); }
+    else { rows.push(scoreRowText('Global Privacy Control sent', false, 'Not sent')); }
+
+    if(scoreState.dnt === true){ total += SCORE_WEIGHTS.dnt; rows.push(scoreRowText('Do Not Track sent', true, 'Sent (largely ignored by sites)')); }
+    else { rows.push(scoreRowText('Do Not Track sent', false, 'Not sent')); }
+
+    if(scoreState.anon === 'yes'){ total += SCORE_WEIGHTS.anon; rows.push(scoreRowText('IP anonymized (VPN / hosting)', true, 'Confirmed by provider')); }
+    else if(scoreState.anon === 'maybe'){ total += SCORE_WEIGHTS.anon * 0.5; rows.push(scoreRowText('IP anonymized (VPN / hosting)', 'partial', 'Heuristic match, not confirmed')); }
+    else if(scoreState.anon === 'no'){ rows.push(scoreRowText('IP anonymized (VPN / hosting)', false, 'Not detected — this is normal for a home/mobile connection')); }
+    else { rows.push(scoreRowText('IP anonymized (VPN / hosting)', 'unknown', 'Still checking…')); }
+
+    return { total: Math.round(total), rows };
+  }
+
+  function renderScore(){
+    const numEl = $('score-number');
+    const fillEl = $('score-bar-fill');
+    const pillEl = $('score-pill');
+    const rowsEl = $('score-rows');
+    if(!numEl || !fillEl || !rowsEl) return;
+
+    const { total, rows } = computeScore();
+    numEl.textContent = total;
+    numEl.classList.remove('skeleton');
+    fillEl.style.width = total + '%';
+
+    let label, cls;
+    if(total >= 80){ label = 'Strong'; cls = 'safe'; }
+    else if(total >= 50){ label = 'Moderate'; cls = 'maybe'; }
+    else { label = 'Exposed'; cls = 'flag'; }
+    fillEl.classList.remove('score-safe', 'score-maybe', 'score-flag');
+    fillEl.classList.add('score-' + cls);
+    if(pillEl){
+      pillEl.textContent = label;
+      pillEl.classList.remove('safe', 'flag');
+      if(cls === 'safe') pillEl.classList.add('safe');
+      if(cls === 'flag') pillEl.classList.add('flag');
+    }
+
+    rowsEl.textContent = '';
+    rows.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const k = document.createElement('span');
+      k.className = 'k';
+      k.textContent = r.label;
+      const v = document.createElement('span');
+      v.className = 'v score-v';
+      v.textContent = (r.ok === 'unknown' ? '…' : r.note);
+      v.classList.add(r.ok === true ? 'score-good' : r.ok === false ? 'score-bad' : r.ok === 'partial' ? 'score-partial' : 'score-pending');
+      row.appendChild(k);
+      row.appendChild(v);
+      rowsEl.appendChild(row);
+    });
+  }
+
+  function updateScore(key, value){
+    scoreState[key] = value;
+    renderScore();
+  }
+  updateScore('webrtc', null); // paint initial pending state
+  // Render once more after 9s no matter what's still pending, so a slow/failed API never
+  // leaves the score panel stuck on skeleton text.
+  setTimeout(renderScore, 9000);
+
   // ---------------- IP + Geolocation ----------------
   async function fetchIPInfo(){
     // Primary: ipwho.is (free, no key, CORS-enabled, includes security flags)
@@ -103,6 +195,20 @@
 
   fetchIPInfo().then(info => {
     setText('ip-value', info.ip, 'unavailable');
+    const copyIpBtn = $('btn-copy-ip');
+    if(copyIpBtn && info.ip){
+      copyIpBtn.disabled = false;
+      copyIpBtn.addEventListener('click', async () => {
+        try{
+          await navigator.clipboard.writeText(info.ip);
+          const original = copyIpBtn.textContent;
+          copyIpBtn.textContent = 'Copied';
+          setTimeout(() => { copyIpBtn.textContent = original; }, 1500);
+        }catch(e){
+          copyIpBtn.textContent = 'Select manually';
+        }
+      });
+    }
     const locLine = [info.city, info.region, info.country].filter(Boolean).join(', ');
     setText('ip-loc', locLine, 'location unavailable');
 
@@ -143,6 +249,13 @@
       ledState('led-vpn', info.vpn ? 'flag' : 'safe');
     }
 
+    // Feed the Privacy Score: "anonymized" means either signal (VPN/proxy or hosting IP)
+    // came back confirmed-yes; a heuristic hosting hint gets partial credit, not full.
+    if(!info.ip){ updateScore('anon', null); }
+    else if(info.hosting === true || info.vpn === true){ updateScore('anon', 'yes'); }
+    else if(info.hosting === null && info.vpn === null){ updateScore('anon', hostingHint ? 'maybe' : 'no'); }
+    else { updateScore('anon', 'no'); }
+
     // Location / clock consistency: does the IP-implied timezone match the system timezone?
     // A mismatch is a known tell for VPN use (or just a manually changed system clock) —
     // it's a real signal, but not proof of either on its own, so it's worded as a fact, not an accusation.
@@ -176,6 +289,8 @@
     const dntOn = dntRaw === '1' || dntRaw === 'yes';
     setText('priv-dnt', dntOn ? 'Sent (largely ignored by sites today)' : 'Not sent');
     setText('priv-gpc', navigator.globalPrivacyControl ? 'Sent' : 'Not sent (or unsupported by this browser)');
+    updateScore('dnt', dntOn);
+    updateScore('gpc', !!navigator.globalPrivacyControl);
   })();
 
   // ---------------- Ad / tracker blocker detection (best-effort) ----------------
@@ -211,6 +326,7 @@
   }
   detectAdBlocker().then(blocked => {
     setText('priv-adblock', blocked ? 'Detected (best-effort check)' : 'Not detected (best-effort check)');
+    updateScore('adblock', blocked);
   });
 
   // ---------------- Canvas fingerprint (illustrative) ----------------
@@ -290,12 +406,21 @@
   }
 
   // ---------------- WebRTC leak check ----------------
+  // Queries several independent public STUN servers in one gathering pass, not just one —
+  // some networks/firewalls block or rate-limit an individual STUN provider, which can hide
+  // a real leak behind a false "clean" result. Asking three raises the odds of finding every
+  // address your browser is actually willing to hand out.
+  const STUN_SERVERS = [
+    'stun:stun.l.google.com:19302',
+    'stun:stun1.l.google.com:19302',
+    'stun:stun.cloudflare.com:3478'
+  ];
   function checkWebRTC(){
     return new Promise((resolve) => {
       const found = [];
       let pc;
       try{
-        pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        pc = new RTCPeerConnection({ iceServers: STUN_SERVERS.map(urls => ({ urls })) });
       }catch(e){ resolve({ supported: false, candidates: [] }); return; }
 
       pc.createDataChannel('probe');
@@ -317,7 +442,9 @@
         try{ pc.close(); }catch(e){}
         resolve({ supported: true, candidates: found });
       }
-      setTimeout(finish, 2500);
+      // Slightly longer than before (3.5s) since gathering against three servers takes a bit
+      // more time than one, especially on a slower connection.
+      setTimeout(finish, 3500);
     });
   }
 
@@ -329,6 +456,7 @@
     if(!result.supported){
       addRow(rows, 'Scan status', 'WebRTC not supported in this browser');
       pill.textContent = 'n/a';
+      updateScore('webrtc', 'clean'); // nothing to leak if the API doesn't exist
       return;
     }
 
@@ -336,10 +464,11 @@
     const seen = new Set();
     result.candidates.forEach(c => {
       const isMdns = c.ip.endsWith('.local');
+      const isIPv6 = c.ip.includes(':');
       const key = c.ip + c.type;
       if(seen.has(key)) return;
       seen.add(key);
-      unique.push(Object.assign({}, c, { isMdns }));
+      unique.push(Object.assign({}, c, { isMdns, isIPv6 }));
     });
 
     if(unique.length === 0){
@@ -347,19 +476,33 @@
       pill.textContent = 'clean';
       pill.classList.add('safe');
       ledOn('led-webrtc', false);
+      updateScore('webrtc', 'clean');
       return;
     }
 
-    let anyRawLocal = false;
-    unique.forEach((c) => {
-      const label = c.isMdns ? 'Local IP (masked by browser)' : (c.type === 'host' ? 'Local network IP' : `Public IP (via ${c.type})`);
-      if(c.type === 'host' && !c.isMdns) anyRawLocal = true;
-      addRow(rows, label, c.isMdns ? 'hidden (mDNS)' : c.ip);
-    });
+    const localRaw = unique.filter(c => c.type === 'host' && !c.isMdns);
+    const localMasked = unique.filter(c => c.isMdns);
+    const publicAddrs = unique.filter(c => (c.type === 'srflx' || c.type === 'prflx') && !c.isMdns);
+    const relayAddrs = unique.filter(c => c.type === 'relay');
 
+    const summary = `${unique.length} unique address${unique.length === 1 ? '' : 'es'} found — ` +
+      `${publicAddrs.length} public, ${localRaw.length} local (exposed), ${localMasked.length} local (masked)` +
+      (relayAddrs.length ? `, ${relayAddrs.length} relay` : '');
+    addRow(rows, 'Summary', summary);
+
+    publicAddrs.forEach(c => addRow(rows, `Public IP${c.isIPv6 ? ' (IPv6)' : ''} — via ${c.type}`, c.ip));
+    localRaw.forEach(c => addRow(rows, `Local network IP${c.isIPv6 ? ' (IPv6)' : ''} — exposed`, c.ip));
+    localMasked.forEach(() => addRow(rows, 'Local network IP — masked by browser', 'hidden (mDNS .local)'));
+    relayAddrs.forEach(c => addRow(rows, 'Relay (TURN) address', c.ip));
+
+    const anyRawLocal = localRaw.length > 0;
     pill.textContent = anyRawLocal ? 'exposed' : 'partial';
     pill.classList.add(anyRawLocal ? 'flag' : 'safe');
     ledOn('led-webrtc', anyRawLocal);
+    // Score-wise: a raw local IP is still a real leak (it confirms your private subnet to any
+    // site, useful for network-targeted attacks), but only a raw public IP defeats a VPN's
+    // whole purpose — so local-only exposure gets partial credit, not zero.
+    updateScore('webrtc', anyRawLocal ? 'exposed' : (publicAddrs.length ? 'partial' : 'clean'));
   });
 
   // ---------------- Save report as PDF ----------------
@@ -372,11 +515,14 @@
     const qf = $('print-quickfacts');
     if(!qf) return;
     qf.textContent = '';
+    const scoreNum = $('score-number');
+    const scoreText = (scoreNum && scoreNum.textContent && scoreNum.textContent !== '—') ? `${scoreNum.textContent} / 100` : null;
     const facts = [
       ['IP address', $('ip-value') && $('ip-value').textContent],
       ['Location', $('ip-loc') && $('ip-loc').textContent],
       ['VPN / Proxy', $('net-vpn') && $('net-vpn').textContent],
-      ['WebRTC exposure', $('webrtc-pill') && $('webrtc-pill').textContent]
+      ['WebRTC exposure', $('webrtc-pill') && $('webrtc-pill').textContent],
+      ['Privacy Score', scoreText]
     ];
     facts.forEach(([label, value]) => {
       if(!value) return;

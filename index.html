@@ -48,6 +48,7 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path></svg>
     </button>
+    <a href="tools.html" class="navlink">Tools</a>
     <a href="faq.html" class="navlink">FAQ</a>
   </div>
 </nav>
@@ -78,7 +79,10 @@
     <div class="readout">
       <div>
         <div class="ip-label">Public IP address</div>
-        <div class="ip-value skeleton" id="ip-value">Reading</div>
+        <div class="ip-value-row">
+          <div class="ip-value skeleton" id="ip-value">Reading</div>
+          <button class="copy-btn no-print" id="btn-copy-ip" type="button" aria-label="Copy IP address" title="Copy IP address" disabled>Copy</button>
+        </div>
         <div class="ip-loc" id="ip-loc">locating…</div>
       </div>
       <div class="led-row" id="led-row">
@@ -88,6 +92,22 @@
       </div>
     </div>
   </header>
+
+  <div class="panel score-panel no-print">
+    <h2>Privacy Score <span class="status-pill" id="score-pill">calculating</span></h2>
+    <p class="desc">Not a measure of whether you're using a VPN — a measure of how much passive tracking surface this browser session is leaving open right now, combining the checks below. <a href="faq.html#privacy-score">How it's calculated</a>.</p>
+    <div class="score-display">
+      <div class="score-number skeleton" id="score-number">—</div>
+      <div class="score-bar-track"><div class="score-bar-fill" id="score-bar-fill"></div></div>
+    </div>
+    <div class="rows" id="score-rows">
+      <div class="row"><span class="k">WebRTC leak-free</span><span class="v score-v score-pending" id="score-webrtc">…</span></div>
+      <div class="row"><span class="k">Ad / tracker blocker active</span><span class="v score-v score-pending" id="score-adblock">…</span></div>
+      <div class="row"><span class="k">Global Privacy Control sent</span><span class="v score-v score-pending" id="score-gpc">…</span></div>
+      <div class="row"><span class="k">Do Not Track sent</span><span class="v score-v score-pending" id="score-dnt">…</span></div>
+      <div class="row"><span class="k">IP anonymized (VPN / hosting)</span><span class="v score-v score-pending" id="score-anon">…</span></div>
+    </div>
+  </div>
 
   <div class="grid">
 
@@ -139,7 +159,7 @@
 
     <div class="panel">
       <h2>WebRTC exposure check <span class="status-pill" id="webrtc-pill">scanning</span></h2>
-      <p class="desc">WebRTC can leak your real IP addresses directly from the browser, sometimes bypassing a VPN entirely. This runs a local scan — nothing leaves your machine except standard STUN requests.</p>
+      <p class="desc">WebRTC can leak your real IP addresses directly from the browser, sometimes bypassing a VPN entirely. This checks three independent public STUN servers so a single blocked/rate-limited provider can't hide a real leak — nothing leaves your machine except standard STUN requests.</p>
       <div class="rows" id="webrtc-rows">
         <div class="row"><span class="k">Scan status</span><span class="v skeleton" id="webrtc-status">scanning</span></div>
       </div>

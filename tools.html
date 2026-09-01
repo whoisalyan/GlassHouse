@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('glasshouse-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-24J04N3FP4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-24J04N3FP4');
+</script>
+<title>Glasshouse Tools — Password Generator, Header &amp; Network Checks</title>
+<meta name="description" content="Free browser-only tools: password generator &amp; strength checker, security headers analyzer, DNS resolver check, domain/IP lookup, and local network scanner. No signup, nothing stored.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#10151c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-JC5Q+K3EFxUCLbiLRpaDFC9qlvoYBHP3+m7O70CoTXY=' 'sha256-w3SyRpoB9n18a5spmrA7lnBNG3nvGla9Ahx0bL8xxbQ=' 'sha256-O5BnEqlf/h4m7EO0VI0Bm+SLXIuyNyYZ8Tbfsoe/+uE=' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https: http:;">
+<link rel="canonical" href="https://glass-house-zeta.vercel.app/tools.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glasshouse">
+<meta property="og:url" content="https://glass-house-zeta.vercel.app/tools.html">
+<meta property="og:title" content="Glasshouse Tools — Password Generator, Header &amp; Network Checks">
+<meta property="og:description" content="Free browser-only privacy tools: password generator, security headers analyzer, DNS resolver check, domain/IP lookup, and local network scanner.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Glasshouse Tools — Password Generator, Header &amp; Network Checks">
+<meta name="twitter:description" content="Free browser-only privacy tools: password generator, security headers analyzer, DNS resolver check, domain/IP lookup, and local network scanner.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310151c'/%3E%3Cpath d='M32 8 L54 24 V56 H10 V24 Z' fill='none' stroke='%234fd1c5' stroke-width='3'/%3E%3Cline x1='32' y1='8' x2='32' y2='56' stroke='%232a3542' stroke-width='2'/%3E%3Cline x1='10' y1='34' x2='54' y2='34' stroke='%232a3542' stroke-width='2'/%3E%3Ccircle cx='32' cy='20' r='3' fill='%23f2a93b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Glasshouse Privacy Tools","url":"https://glass-house-zeta.vercel.app/tools.html","itemListElement":[{"@type":"SoftwareApplication","position":1,"name":"Password Generator & Strength Checker","applicationCategory":"SecurityApplication","operatingSystem":"Any","isAccessibleForFree":true},{"@type":"SoftwareApplication","position":2,"name":"Security Headers Analyzer","applicationCategory":"SecurityApplication","operatingSystem":"Any","isAccessibleForFree":true},{"@type":"SoftwareApplication","position":3,"name":"Domain / IP Lookup","applicationCategory":"SecurityApplication","operatingSystem":"Any","isAccessibleForFree":true},{"@type":"SoftwareApplication","position":4,"name":"DNS-over-HTTPS Resolver Check","applicationCategory":"SecurityApplication","operatingSystem":"Any","isAccessibleForFree":true},{"@type":"SoftwareApplication","position":5,"name":"Local Network Service Scanner","applicationCategory":"SecurityApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="brand">Glasshouse</a>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path></svg>
+    </button>
+    <a href="index.html" class="navlink">← Main check</a>
+    <a href="faq.html" class="navlink">FAQ</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="tools-hero">
+    <h1>Extra tools, same rules: nothing leaves your browser except the request you asked for.</h1>
+    <p>Five self-contained utilities — a password generator, a security headers analyzer, a domain/IP lookup, a DNS-over-HTTPS resolver check, and a local network scanner. No accounts, no server, nothing logged.</p>
+    <nav class="tool-nav" aria-label="Jump to tool">
+      <a href="#password">Password generator</a>
+      <a href="#headers">Security headers</a>
+      <a href="#lookup">Domain / IP lookup</a>
+      <a href="#doh">DNS resolver check</a>
+      <a href="#scanner">Network scanner</a>
+    </nav>
+  </header>
+
+  <!-- ============ Password Generator & Strength Checker ============ -->
+  <section class="tool-section" id="password">
+    <h2>Password generator &amp; strength checker</h2>
+    <p class="desc">Generated with <code>crypto.getRandomValues()</code> — cryptographically strong randomness, not <code>Math.random()</code>. Nothing you generate or type here is sent anywhere; both run entirely in this tab.</p>
+
+    <div class="field">
+      <label for="pwd-length">Length: <span id="pwd-length-val">20</span> characters</label>
+      <input type="range" id="pwd-length" min="8" max="64" value="20">
+    </div>
+    <div class="checkbox-grid">
+      <label class="checkbox-row"><input type="checkbox" id="pwd-upper" checked> Uppercase (A-Z)</label>
+      <label class="checkbox-row"><input type="checkbox" id="pwd-lower" checked> Lowercase (a-z)</label>
+      <label class="checkbox-row"><input type="checkbox" id="pwd-numbers" checked> Numbers (0-9)</label>
+      <label class="checkbox-row"><input type="checkbox" id="pwd-symbols" checked> Symbols (!@#$…)</label>
+      <label class="checkbox-row"><input type="checkbox" id="pwd-ambiguous"> Exclude ambiguous (l1IO0)</label>
+    </div>
+    <button class="action" id="btn-generate">Generate password</button>
+
+    <div class="result-box">
+      <div class="output-box">
+        <span id="pwd-output">Click generate…</span>
+        <button class="copy-btn" id="btn-copy-pwd" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:26px;">
+      <label for="pwd-check-input">Check the strength of a password (typed here, never sent anywhere)</label>
+      <div class="field-row">
+        <input type="password" id="pwd-check-input" placeholder="Type or paste a password" autocomplete="new-password">
+        <button class="action" id="btn-toggle-pwd-visibility" type="button">Show</button>
+      </div>
+    </div>
+    <div class="meter-track"><div class="meter-fill" id="pwd-strength-fill"></div></div>
+    <div class="meter-label" id="pwd-strength-label">Type a password above to see its strength</div>
+    <ul class="hint-list" id="pwd-strength-hints"></ul>
+  </section>
+
+  <!-- ============ Security Headers Analyzer ============ -->
+  <section class="tool-section" id="headers">
+    <h2>Security headers analyzer <span class="status-pill" id="headers-pill"></span></h2>
+    <p class="desc">Fetches a URL you provide and reports which common security headers it sends — <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code>, <code>X-Frame-Options</code>, and more.</p>
+    <div class="note-banner"><strong>Real limitation, not a bug:</strong> browsers only let a page read cross-origin response headers when the target site explicitly opts in with <code>Access-Control-Allow-Origin</code> (CORS). Most ordinary websites don't send that for arbitrary pages, so you'll often see "couldn't read headers" here — that's the browser protecting the target site, not this tool failing. APIs and sites you control are more likely to work.</div>
+    <div class="field-row">
+      <div class="field" style="flex:1; min-width:220px;">
+        <label for="headers-url">URL to check</label>
+        <input type="text" id="headers-url" placeholder="example.com or https://example.com">
+      </div>
+      <button class="action" id="btn-analyze-headers" type="button">Analyze</button>
+    </div>
+    <div class="progress-line" id="headers-status"></div>
+    <div class="result-box" id="headers-results"></div>
+  </section>
+
+  <!-- ============ Domain / IP Lookup ============ -->
+  <section class="tool-section" id="lookup">
+    <h2>Domain / IP lookup</h2>
+    <p class="desc">Looks up geolocation, ISP, ASN, and proxy/hosting flags for any domain or IP address you enter, using the same free, key-less, CORS-enabled registry this site's home page uses for your own IP.</p>
+    <div class="field-row">
+      <div class="field" style="flex:1; min-width:220px;">
+        <label for="lookup-query">Domain or IP address</label>
+        <input type="text" id="lookup-query" placeholder="example.com or 8.8.8.8">
+      </div>
+      <button class="action" id="btn-lookup" type="button">Look up</button>
+    </div>
+    <div class="progress-line" id="lookup-status"></div>
+    <div class="rows result-box" id="lookup-results"></div>
+  </section>
+
+  <!-- ============ DNS-over-HTTPS Resolver Check ============ -->
+  <section class="tool-section" id="doh">
+    <h2>DNS-over-HTTPS resolver check</h2>
+    <p class="desc">Asks two independent public DoH resolvers (Cloudflare, Google) what they resolve a hostname to, and shows both answers side by side.</p>
+    <div class="note-banner"><strong>This is not a "DNS leak test."</strong> A true leak test needs a backend server logging which resolver made a lookup — something a static, backend-less site can't do honestly. This tool can only show what two named public resolvers report; it can't see what your OS or ISP's resolver actually does by default, because browsers don't expose that to a webpage. Different answers between the two resolvers below is usually normal CDN/anycast routing, not evidence of a leak.</div>
+    <div class="field-row">
+      <div class="field" style="flex:1; min-width:220px;">
+        <label for="doh-host">Hostname to resolve</label>
+        <input type="text" id="doh-host" value="example.com">
+      </div>
+      <button class="action" id="btn-doh" type="button">Check resolvers</button>
+    </div>
+    <div class="progress-line" id="doh-status"></div>
+    <div class="rows result-box" id="doh-results"></div>
+  </section>
+
+  <!-- ============ Network Service Scanner ============ -->
+  <section class="tool-section" id="scanner">
+    <h2>Local network service scanner <span class="status-pill" id="scan-pill"></span></h2>
+    <p class="desc">Probes IP addresses on your own local subnet for a web server on common ports (80, 443, 8080, 3000, 5000) — the kind of check you'd otherwise need a separate app for. It only ever contacts addresses <em>you specify</em>, never anything outside the range below, and nothing is scanned unless you press Start.</p>
+    <div class="note-banner" id="scan-https-banner"><strong>Likely to show "blocked" for every address, and that's expected:</strong> this site is served over HTTPS, and browsers block a secure page from making plain-HTTP requests to anything, including your own router or a printer at <code>192.168.1.1</code> — the same "mixed content" protection that stops a malicious site from silently probing your network. If every address below reports blocked instantly, that protection is doing its job, not this tool failing.</div>
+    <div class="field-row">
+      <div class="field">
+        <label for="scan-subnet">Subnet (first three octets)</label>
+        <input type="text" id="scan-subnet" value="192.168.1" style="max-width:160px;">
+      </div>
+      <div class="field">
+        <label for="scan-start">Start</label>
+        <input type="number" id="scan-start" value="1" min="1" max="254" style="max-width:90px;">
+      </div>
+      <div class="field">
+        <label for="scan-end">End</label>
+        <input type="number" id="scan-end" value="30" min="1" max="254" style="max-width:90px;">
+      </div>
+      <div class="field">
+        <label for="scan-ports">Ports (comma-separated)</label>
+        <input type="text" id="scan-ports" value="80,443,8080,3000,5000" style="max-width:220px;">
+      </div>
+    </div>
+    <div class="field-row">
+      <button class="action" id="btn-scan-start" type="button">Start scan</button>
+      <button class="action" id="btn-scan-stop" type="button" disabled>Stop scan</button>
+    </div>
+    <div class="progress-line" id="scan-progress"></div>
+    <div class="scan-hosts result-box" id="scan-results"></div>
+  </section>
+
+  <footer>
+    <strong>How this works:</strong> every tool on this page runs directly in your browser. The password tools never touch the network at all; the others call the exact service you asked them to (a URL you typed, a subnet you specified, a public DNS resolver) and nothing else. No backend, no logging, no accounts.
+  </footer>
+
+</div>
+
+<script src="theme.js" defer></script>
+<script src="tools.js" defer></script>
+</body>
+</html>

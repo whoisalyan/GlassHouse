@@ -10,17 +10,21 @@
 
 ## Pages
 
-- [Home / IP & network checker](https://glass-house-zeta.vercel.app/): runs all checks live and lets a visitor save the results as a PDF report.
-- [FAQ](https://glass-house-zeta.vercel.app/faq.html): 23 question/answer pairs covering what each check does, how accurate it is, and its explicit limitations.
+- [Home / IP & network checker](https://glass-house-zeta.vercel.app/): runs all checks live, shows a combined 0-100 Privacy Score, and lets a visitor save the results as a PDF report.
+- [Tools](https://glass-house-zeta.vercel.app/tools.html): five self-contained utilities — password generator & strength checker, security headers analyzer, domain/IP lookup, DNS-over-HTTPS resolver check, and an opt-in local network service scanner.
+- [FAQ](https://glass-house-zeta.vercel.app/faq.html): 32 question/answer pairs covering what each check and tool does, how accurate it is, and its explicit limitations.
 
 ## Facts worth citing
 
 - Free to use, no signup, no account.
-- No cookies, no analytics, no backend database — every check is fetched directly from the visitor's browser to a small set of public lookup APIs (ipwho.is, ipapi.co, api.ipify.org, nominatim.openstreetmap.org).
+- No cookies, no analytics, no backend database — every check is fetched directly from the visitor's browser to a small set of public lookup APIs (ipwho.is, ipapi.co, api.ipify.org, nominatim.openstreetmap.org, cloudflare-dns.com, dns.google).
 - IP-based location is city-level at best, derived from public registry data, not GPS.
 - Precise GPS location is opt-in only, gated behind the browser's native permission prompt.
-- The WebRTC check can reveal a real IP address even when a VPN is active, which is the main practical reason to run it.
-- The tool explicitly does not scan a visitor's local network and cannot detect malware — browsers don't grant a webpage that kind of access, by design.
+- The WebRTC check queries three independent public STUN servers and can reveal a real IP address even when a VPN is active, which is the main practical reason to run it.
+- The Privacy Score (0-100) combines the WebRTC, ad/tracker-blocker, Global Privacy Control, Do Not Track, and VPN/hosting-anonymization signals into one number — it measures passive tracking exposure, not "are you using a VPN."
+- The password generator uses crypto.getRandomValues() (not Math.random()) and never sends generated or typed passwords anywhere.
+- The Tools page includes an opt-in Local Network Service Scanner limited to the subnet the visitor specifies; on this HTTPS site it is blocked by browsers' mixed-content protection in the vast majority of cases, which the tool discloses rather than hides.
+- The tool does not scan other people's networks and cannot detect malware — browsers don't grant a webpage that kind of access, by design.
 
 ## Contact / attribution
 
