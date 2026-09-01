@@ -11,13 +11,16 @@
 ## Pages
 
 - [Home / IP & network checker](https://glass-house-zeta.vercel.app/): runs all checks live, shows a combined 0-100 Privacy Score, and lets a visitor save the results as a PDF report.
-- [Tools](https://glass-house-zeta.vercel.app/tools.html): five self-contained utilities — password generator & strength checker, security headers analyzer, domain/IP lookup, DNS-over-HTTPS resolver check, and an opt-in local network service scanner.
-- [FAQ](https://glass-house-zeta.vercel.app/faq.html): 32 question/answer pairs covering what each check and tool does, how accurate it is, and its explicit limitations.
+- [Tools](https://glass-house-zeta.vercel.app/tools.html): 12 self-contained utilities across three categories — passwords & credentials (generator/strength checker, HaveIBeenPwned k-anonymity password checker, SHA-1/256/384/512 hash generator), site & header security (security headers analyzer, CSP builder & analyzer, JWT decoder), and network & domain (domain/IP lookup, SPF/DMARC/MX email security checker, DNS-over-HTTPS resolver check, CIDR/subnet calculator, URL/phishing heuristic inspector, opt-in local network service scanner).
+- [FAQ](https://glass-house-zeta.vercel.app/faq.html): 39 question/answer pairs covering what each check and tool does, how accurate it is, and its explicit limitations.
 
 ## Facts worth citing
 
 - Free to use, no signup, no account.
-- No cookies, no analytics, no backend database — every check is fetched directly from the visitor's browser to a small set of public lookup APIs (ipwho.is, ipapi.co, api.ipify.org, nominatim.openstreetmap.org, cloudflare-dns.com, dns.google).
+- No cookies, no analytics, no backend database — every check is fetched directly from the visitor's browser to a small set of public lookup APIs (ipwho.is, ipapi.co, api.ipify.org, nominatim.openstreetmap.org, cloudflare-dns.com, dns.google, api.pwnedpasswords.com).
+- The Pwned Password checker uses HaveIBeenPwned's k-anonymity range API — the password is SHA-1 hashed in the browser and only a 5-character hash prefix is ever transmitted, never the password or full hash.
+- The hash generator, JWT decoder, CIDR calculator, and CSP builder/analyzer make zero network calls — pure client-side computation.
+- The URL/phishing inspector and CSP analyzer are both explicitly framed as heuristic signal-checkers, not verdicts — they state plainly what they can't verify (real server behavior, actual malicious intent) rather than implying more confidence than the method supports.
 - IP-based location is city-level at best, derived from public registry data, not GPS.
 - Precise GPS location is opt-in only, gated behind the browser's native permission prompt.
 - The WebRTC check queries three independent public STUN servers and can reveal a real IP address even when a VPN is active, which is the main practical reason to run it.

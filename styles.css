@@ -627,6 +627,48 @@ input[type="range"] {
     accent-color: var(--teal);
 }
 
+textarea {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--panel-hi);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    width: 100%;
+    max-width: 640px;
+    resize: vertical;
+    min-height: 64px;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+}
+
+input[type="file"] {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+input[type="file"]::file-selector-button {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--panel-hi);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 6px 10px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
 .checkbox-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -720,6 +762,67 @@ input[type="range"] {
     line-height: 1.7;
     margin: 0 0 14px;
     padding-left: 18px;
+}
+
+.hint-list li.sev-high {
+    color: var(--coral);
+}
+
+.hint-list li.sev-med {
+    color: var(--amber);
+}
+
+.hint-list li.sev-info {
+    color: var(--muted);
+}
+
+.row.flag .v {
+    color: var(--coral);
+    font-weight: 600;
+}
+
+.code-block {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--panel-hi);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.tool-category-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 40px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.tool-category-title:first-of-type {
+    margin-top: 0;
+}
+
+.tool-nav-group {
+    flex-basis: 100%;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 8px 0 -2px;
+}
+
+.tool-nav-group:first-child {
+    margin-top: 0;
 }
 
 .note-banner {

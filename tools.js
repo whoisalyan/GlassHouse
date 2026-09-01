@@ -10,6 +10,43 @@
 
   function clearEl(el){ if(el) el.textContent = ''; }
 
+  // Shared DNS-over-HTTPS helpers — used by both the resolver-comparison tool and the
+  // email/domain security checker, so record type isn't hardcoded to A.
+  async function queryCloudflareDoH(host, type){
+    const res = await fetchWithTimeout(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type || 'A'}`,
+      { headers: { 'Accept': 'application/dns-json' } },
+      8000
+    );
+    return res.json();
+  }
+
+  async function queryGoogleDoH(host, type){
+    const res = await fetchWithTimeout(
+      `https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${type || 'A'}`,
+      {},
+      8000
+    );
+    return res.json();
+  }
+
+  // Shared clipboard-copy wiring — used by every "Copy" button on this page.
+  function wireCopyButton(btn, getText){
+    if(!btn) return;
+    btn.addEventListener('click', async () => {
+      const text = typeof getText === 'function' ? getText() : getText;
+      if(!text) return;
+      try{
+        await navigator.clipboard.writeText(text);
+        const original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      }catch(e){
+        btn.textContent = 'Select manually';
+      }
+    });
+  }
+
   function addKV(container, key, value, extraClass){
     const row = document.createElement('div');
     row.className = 'row' + (extraClass ? ' ' + extraClass : '');
@@ -92,21 +129,11 @@
       });
     }
 
-    const copyBtn = $('btn-copy-pwd');
-    if(copyBtn){
-      copyBtn.addEventListener('click', async () => {
-        const text = $('pwd-output').textContent;
-        if(!text || text.indexOf('Click generate') !== -1 || text.indexOf('Select at least') !== -1) return;
-        try{
-          await navigator.clipboard.writeText(text);
-          const original = copyBtn.textContent;
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => { copyBtn.textContent = original; }, 1500);
-        }catch(e){
-          copyBtn.textContent = 'Select & copy manually';
-        }
-      });
-    }
+    wireCopyButton($('btn-copy-pwd'), () => {
+      const text = $('pwd-output').textContent;
+      const isPlaceholder = text.indexOf('Click generate') !== -1 || text.indexOf('Select at least') !== -1;
+      return isPlaceholder ? null : text;
+    });
 
     // ---- Strength checker (custom rule-based estimate, no third-party library) ----
     const COMMON_PASSWORDS = [
@@ -356,24 +383,6 @@
     const btn = $('btn-doh');
     if(!btn) return;
 
-    async function queryCloudflare(host){
-      const res = await fetchWithTimeout(
-        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`,
-        { headers: { 'Accept': 'application/dns-json' } },
-        8000
-      );
-      return res.json();
-    }
-
-    async function queryGoogle(host){
-      const res = await fetchWithTimeout(
-        `https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`,
-        {},
-        8000
-      );
-      return res.json();
-    }
-
     function summarize(data){
       if(!data) return 'No response';
       if(data.Status !== 0) return `Resolver returned status ${data.Status} (non-success — e.g. NXDOMAIN)`;
@@ -392,7 +401,7 @@
       status.textContent = `Querying resolvers for ${host}…`;
       btn.disabled = true;
 
-      const [cf, gg] = await Promise.allSettled([queryCloudflare(host), queryGoogle(host)]);
+      const [cf, gg] = await Promise.allSettled([queryCloudflareDoH(host, 'A'), queryGoogleDoH(host, 'A')]);
       status.textContent = '';
 
       addKV(results, 'Cloudflare (1.1.1.1) resolves to', cf.status === 'fulfilled' ? summarize(cf.value) : 'Request failed');
@@ -526,6 +535,443 @@
       activeControllers.forEach(c => { try{ c.abort(); }catch(e){} });
       stopBtn.disabled = true;
     });
+  })();
+
+  /* ============================================================
+     Pwned Password Checker (k-anonymity, HaveIBeenPwned range API)
+     ============================================================ */
+  (function(){
+    const btn = $('btn-check-pwned');
+    const input = $('pwd-check-input');
+    if(!btn || !input) return;
+
+    async function sha1Hex(str){
+      const enc = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-1', enc);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    btn.addEventListener('click', async () => {
+      const pwd = input.value;
+      const status = $('pwned-status');
+      const result = $('pwned-result');
+      clearEl(result);
+      if(!pwd){ status.textContent = 'Type a password above first.'; return; }
+
+      status.textContent = 'Hashing locally, then checking only the hash prefix…';
+      btn.disabled = true;
+
+      try{
+        const hash = await sha1Hex(pwd);
+        const prefix = hash.slice(0, 5);
+        const suffix = hash.slice(5);
+        const res = await fetchWithTimeout(`https://api.pwnedpasswords.com/range/${prefix}`, {}, 10000);
+        const text = await res.text();
+        const match = text.split('\n').find(line => line.split(':')[0].trim() === suffix);
+        status.textContent = '';
+        if(match){
+          const count = parseInt(match.split(':')[1], 10) || 0;
+          addKV(result, 'Result', `Found in ${count.toLocaleString()} known breach record${count === 1 ? '' : 's'} — do not reuse this password`, 'flag');
+        } else {
+          addKV(result, 'Result', 'Not found in this breach database — not a guarantee of overall strength, just not a known-leaked password');
+        }
+      }catch(e){
+        status.textContent = '';
+        addKV(result, 'Error', 'Check failed or timed out.');
+      }
+      btn.disabled = false;
+    });
+  })();
+
+  /* ============================================================
+     Hash Generator & Checksum Verifier
+     ============================================================ */
+  (function(){
+    const textBtn = $('btn-hash-text');
+    const fileBtn = $('btn-hash-file');
+    if(!textBtn && !fileBtn) return;
+
+    const ALGOS = [
+      ['hash-sha1', 'SHA-1'],
+      ['hash-sha256', 'SHA-256'],
+      ['hash-sha384', 'SHA-384'],
+      ['hash-sha512', 'SHA-512']
+    ];
+
+    function bufToHex(buf){
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function selectedAlgos(){
+      return ALGOS.filter(([id]) => $(id) && $(id).checked).map(([, name]) => name);
+    }
+
+    async function renderHashes(buffer){
+      const results = $('hash-results');
+      clearEl(results);
+      const algos = selectedAlgos();
+      if(!algos.length){ $('hash-status').textContent = 'Select at least one algorithm.'; return; }
+      for(const algo of algos){
+        const digest = await crypto.subtle.digest(algo, buffer);
+        const hex = bufToHex(digest);
+        const box = document.createElement('div');
+        box.className = 'output-box';
+        const span = document.createElement('span');
+        span.textContent = `${algo}: ${hex}`;
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy';
+        wireCopyButton(copyBtn, hex);
+        box.appendChild(span);
+        box.appendChild(copyBtn);
+        results.appendChild(box);
+      }
+      $('hash-status').textContent = '';
+    }
+
+    if(textBtn){
+      textBtn.addEventListener('click', async () => {
+        const text = $('hash-input').value;
+        if(!text){ $('hash-status').textContent = 'Enter some text first.'; return; }
+        $('hash-status').textContent = 'Hashing…';
+        await renderHashes(new TextEncoder().encode(text));
+      });
+    }
+
+    if(fileBtn){
+      fileBtn.addEventListener('click', async () => {
+        const fileInput = $('hash-file');
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if(!file){ $('hash-status').textContent = 'Choose a file first.'; return; }
+        $('hash-status').textContent = `Hashing ${file.name} (${(file.size / 1024).toFixed(1)} KB)…`;
+        const buffer = await file.arrayBuffer();
+        await renderHashes(buffer);
+      });
+    }
+  })();
+
+  /* ============================================================
+     JWT Decoder / Inspector
+     ============================================================ */
+  (function(){
+    const btn = $('btn-jwt-decode');
+    if(!btn) return;
+
+    function base64UrlDecode(str){
+      let s = str.replace(/-/g, '+').replace(/_/g, '/');
+      while(s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function addWarningList(container, warnings){
+      const ul = document.createElement('ul');
+      ul.className = 'hint-list';
+      warnings.forEach(([sev, text]) => {
+        const li = document.createElement('li');
+        li.className = sev;
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+      container.appendChild(ul);
+    }
+
+    btn.addEventListener('click', () => {
+      const status = $('jwt-status');
+      const results = $('jwt-results');
+      clearEl(results);
+      const token = $('jwt-input').value.trim();
+      const parts = token.split('.');
+      if(parts.length !== 3){
+        status.textContent = "That doesn't look like a JWT — expected three dot-separated segments (header.payload.signature).";
+        return;
+      }
+
+      let header, payload;
+      try{ header = JSON.parse(base64UrlDecode(parts[0])); }
+      catch(e){ status.textContent = "Couldn't decode the header segment — is this really a JWT?"; return; }
+      try{ payload = JSON.parse(base64UrlDecode(parts[1])); }
+      catch(e){ status.textContent = "Couldn't decode the payload segment — is this really a JWT?"; return; }
+      status.textContent = '';
+
+      const headerBox = document.createElement('pre');
+      headerBox.className = 'code-block';
+      headerBox.textContent = 'Header:\n' + JSON.stringify(header, null, 2);
+      results.appendChild(headerBox);
+
+      const payloadBox = document.createElement('pre');
+      payloadBox.className = 'code-block';
+      payloadBox.textContent = 'Payload:\n' + JSON.stringify(payload, null, 2);
+      results.appendChild(payloadBox);
+
+      const warnings = [];
+      if(header.alg === 'none') warnings.push(['sev-high', 'alg is "none" — this token is unsigned. Never trust an unsigned token.']);
+      if(payload.exp){
+        const expDate = new Date(payload.exp * 1000);
+        const expired = expDate.getTime() < Date.now();
+        warnings.push([expired ? 'sev-high' : 'sev-info', `Expires ${expDate.toLocaleString()} — ${expired ? 'already expired' : 'still valid as of now'}.`]);
+      } else {
+        warnings.push(['sev-med', 'No "exp" claim — this token has no built-in expiration.']);
+      }
+      warnings.push(['sev-info', "This only decodes the token's contents — it does NOT verify the signature. Decoding never requires the secret/private key; trusting a payload as authentic does. Never treat a decoded payload as verified without checking the signature server-side."]);
+
+      addWarningList(results, warnings);
+    });
+  })();
+
+  /* ============================================================
+     Email / Domain Security Checker (SPF, DMARC, MX, optional DKIM)
+     ============================================================ */
+  (function(){
+    const btn = $('btn-email-check');
+    if(!btn) return;
+
+    function txtAnswers(data){
+      if(!data || data.Status !== 0) return [];
+      return (data.Answer || [])
+        .filter(a => a.type === 16)
+        .map(a => a.data.replace(/^"|"$/g, '').replace(/"\s*"/g, ''));
+    }
+
+    btn.addEventListener('click', async () => {
+      const domain = $('email-domain').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      const selector = $('email-dkim-selector').value.trim();
+      const status = $('email-status');
+      const results = $('email-results');
+      clearEl(results);
+      if(!domain){ status.textContent = 'Enter a domain first.'; return; }
+
+      status.textContent = `Checking ${domain}…`;
+      btn.disabled = true;
+
+      const queries = [
+        queryCloudflareDoH(domain, 'MX').catch(() => null),
+        queryCloudflareDoH(domain, 'TXT').catch(() => null),
+        queryCloudflareDoH(`_dmarc.${domain}`, 'TXT').catch(() => null),
+        selector ? queryCloudflareDoH(`${selector}._domainkey.${domain}`, 'TXT').catch(() => null) : Promise.resolve(null)
+      ];
+      const [mx, txt, dmarc, dkim] = await Promise.all(queries);
+      status.textContent = '';
+
+      const mxHosts = (mx && mx.Status === 0) ? (mx.Answer || []).filter(a => a.type === 15).map(a => a.data) : [];
+      addKV(results, 'MX records', mxHosts.length ? mxHosts.join(', ') : 'None found');
+
+      const spf = txtAnswers(txt).find(t => t.toLowerCase().startsWith('v=spf1'));
+      addKV(results, 'SPF record', spf || 'None found');
+
+      const dmarcRecord = txtAnswers(dmarc).find(t => t.toLowerCase().startsWith('v=dmarc1'));
+      addKV(results, 'DMARC record', dmarcRecord || 'None found');
+      if(dmarcRecord){
+        const policyMatch = dmarcRecord.match(/p=(\w+)/i);
+        if(policyMatch) addKV(results, 'DMARC policy', policyMatch[1]);
+      }
+
+      if(selector){
+        const dkimRecord = txtAnswers(dkim)[0];
+        addKV(results, `DKIM (selector "${selector}")`, dkimRecord || 'None found at this selector');
+      }
+
+      btn.disabled = false;
+    });
+  })();
+
+  /* ============================================================
+     CIDR / Subnet Calculator
+     ============================================================ */
+  (function(){
+    const btn = $('btn-cidr-calc');
+    if(!btn) return;
+
+    function ipToInt(ip){
+      const parts = ip.split('.').map(Number);
+      if(parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255)) return null;
+      return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+    }
+    function intToIp(int){
+      return [(int >>> 24) & 255, (int >>> 16) & 255, (int >>> 8) & 255, int & 255].join('.');
+    }
+
+    btn.addEventListener('click', () => {
+      const status = $('cidr-status');
+      const results = $('cidr-results');
+      clearEl(results);
+      const raw = $('cidr-input').value.trim();
+      const match = raw.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\/(\d{1,2})$/);
+      if(!match){ status.textContent = 'Enter an address like 192.168.1.10/24.'; return; }
+
+      const prefix = parseInt(match[2], 10);
+      const ipInt = ipToInt(match[1]);
+      if(ipInt === null || prefix < 0 || prefix > 32){ status.textContent = 'Invalid IP address or prefix (0-32).'; return; }
+      status.textContent = '';
+
+      const maskInt = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+      const networkInt = (ipInt & maskInt) >>> 0;
+      const broadcastInt = (networkInt | (~maskInt >>> 0)) >>> 0;
+      const total = Math.pow(2, 32 - prefix);
+      let usableFirst, usableLast, usableCount;
+      if(prefix >= 31){
+        usableFirst = intToIp(networkInt);
+        usableLast = intToIp(broadcastInt);
+        usableCount = prefix === 32 ? 1 : 2;
+      } else {
+        usableFirst = intToIp(networkInt + 1);
+        usableLast = intToIp(broadcastInt - 1);
+        usableCount = total - 2;
+      }
+
+      addKV(results, 'Network address', intToIp(networkInt));
+      addKV(results, 'Broadcast address', intToIp(broadcastInt));
+      addKV(results, 'Subnet mask', intToIp(maskInt));
+      addKV(results, 'Wildcard mask', intToIp((~maskInt) >>> 0));
+      addKV(results, 'Usable host range', `${usableFirst} – ${usableLast}`);
+      addKV(results, 'Total addresses', total.toLocaleString());
+      addKV(results, 'Usable hosts', usableCount.toLocaleString());
+    });
+  })();
+
+  /* ============================================================
+     URL / Phishing Heuristic Inspector
+     ============================================================ */
+  (function(){
+    const btn = $('btn-url-inspect');
+    if(!btn) return;
+
+    const SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly'];
+
+    btn.addEventListener('click', () => {
+      const status = $('url-inspect-status');
+      const results = $('url-inspect-results');
+      clearEl(results);
+      let raw = $('url-inspect-input').value.trim();
+      if(!raw){ status.textContent = 'Enter a URL first.'; return; }
+      if(!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+
+      let url;
+      try{ url = new URL(raw); }catch(e){ status.textContent = "That doesn't parse as a valid URL."; return; }
+      status.textContent = '';
+
+      const flags = [];
+      const host = url.hostname;
+
+      if(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)){
+        flags.push(['sev-high', 'The host is a raw IP address instead of a domain name — legitimate sites rarely link this way.']);
+      }
+      if(/^xn--/.test(host) || /[^\x00-\x7F]/.test(host)){
+        flags.push(['sev-high', 'The domain contains punycode/non-ASCII characters — can be used to visually mimic a trusted domain (a homograph attack).']);
+      }
+      if(url.username || url.password){
+        flags.push(['sev-high', 'Contains "@"-style userinfo before the actual host — the text before "@" can be disguised to look like the destination; the real host is what comes after it.']);
+      }
+      if(SHORTENERS.some(s => host === s || host.endsWith('.' + s))){
+        flags.push(['sev-med', 'This is a known URL-shortener domain — the real destination is hidden until you visit it.']);
+      }
+      const labelCount = host.split('.').length;
+      if(labelCount >= 5){
+        flags.push(['sev-med', `Unusually deep subdomain chain (${labelCount} labels) — sometimes used to bury a suspicious domain after a convincing-looking prefix.`]);
+      }
+      if(url.protocol !== 'https:'){
+        flags.push(['sev-med', 'Not using HTTPS — traffic to this site would not be encrypted.']);
+      }
+      if(host.length > 40){
+        flags.push(['sev-info', 'Unusually long hostname.']);
+      }
+      if(flags.length === 0){
+        flags.push(['sev-info', 'No structural red flags found by these checks.']);
+      }
+
+      const banner = document.createElement('div');
+      banner.className = 'note-banner';
+      banner.innerHTML = '<strong>Signals to review, not a verdict:</strong> these are structural patterns sometimes used in phishing. Plenty of legitimate URLs trigger some of these, and a malicious one can trigger none of them. Use judgment, not just this list.';
+      results.appendChild(banner);
+
+      const ul = document.createElement('ul');
+      ul.className = 'hint-list';
+      flags.forEach(([sev, text]) => {
+        const li = document.createElement('li');
+        li.className = sev;
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+      results.appendChild(ul);
+
+      addKV(results, 'Parsed host', host);
+      addKV(results, 'Parsed path', url.pathname || '/');
+    });
+  })();
+
+  /* ============================================================
+     CSP Builder & Analyzer
+     ============================================================ */
+  (function(){
+    const analyzeBtn = $('btn-csp-analyze');
+    if(analyzeBtn){
+      analyzeBtn.addEventListener('click', () => {
+        const results = $('csp-analyze-results');
+        clearEl(results);
+        const raw = $('csp-paste-input').value.trim();
+        if(!raw){ $('csp-analyze-status').textContent = 'Paste a CSP value first.'; return; }
+        $('csp-analyze-status').textContent = '';
+
+        const directives = {};
+        raw.split(';').map(d => d.trim()).filter(Boolean).forEach(d => {
+          const [name, ...values] = d.split(/\s+/);
+          directives[name.toLowerCase()] = values;
+        });
+
+        const warnings = [];
+        Object.entries(directives).forEach(([name, values]) => {
+          if(values.includes("'unsafe-inline'")) warnings.push(['sev-high', `${name} allows 'unsafe-inline' — inline scripts/styles can run, which defeats most of CSP's XSS protection.`]);
+          if(values.includes("'unsafe-eval'")) warnings.push(['sev-high', `${name} allows 'unsafe-eval' — eval()/Function()-style code execution is permitted.`]);
+          if(values.includes('*')) warnings.push(['sev-med', `${name} allows '*' — any host can be a source for this directive.`]);
+        });
+        if(!directives['default-src']) warnings.push(['sev-med', "No default-src set — any directive you didn't specify falls back to allowing everything."]);
+        if(!directives['object-src']) warnings.push(['sev-info', "No object-src set — consider object-src 'none' to block legacy plugin content, a common clickjacking/XSS vector."]);
+        if(!directives['frame-ancestors']) warnings.push(['sev-info', "No frame-ancestors set — and if this policy is delivered via a <meta> tag rather than a real HTTP header, frame-ancestors can't be set that way at all; it's silently ignored."]);
+        if(warnings.length === 0) warnings.push(['sev-info', 'No common misconfigurations found by these checks — this is a quick scan, not a full audit.']);
+
+        Object.entries(directives).forEach(([name, values]) => {
+          addKV(results, name, values.join(' ') || '(empty)');
+        });
+
+        const ul = document.createElement('ul');
+        ul.className = 'hint-list';
+        warnings.forEach(([sev, text]) => {
+          const li = document.createElement('li');
+          li.className = sev;
+          li.textContent = text;
+          ul.appendChild(li);
+        });
+        results.appendChild(ul);
+      });
+    }
+
+    const buildBtn = $('btn-csp-build');
+    if(buildBtn){
+      const FIELDS = [
+        ['csp-b-default', 'default-src'],
+        ['csp-b-script', 'script-src'],
+        ['csp-b-style', 'style-src'],
+        ['csp-b-img', 'img-src'],
+        ['csp-b-connect', 'connect-src'],
+        ['csp-b-font', 'font-src'],
+        ['csp-b-object', 'object-src'],
+        ['csp-b-frame-ancestors', 'frame-ancestors']
+      ];
+      buildBtn.addEventListener('click', () => {
+        const parts = FIELDS.map(([id, name]) => {
+          const el = $(id);
+          const val = el && el.value.trim();
+          return val ? `${name} ${val}` : null;
+        }).filter(Boolean);
+        $('csp-build-output').textContent = parts.length ? parts.join('; ') + ';' : 'Fill in at least one directive above.';
+      });
+      wireCopyButton($('btn-copy-csp-build'), () => {
+        const text = $('csp-build-output').textContent;
+        return text && text.indexOf('Fill in') === -1 ? text : null;
+      });
+    }
   })();
 
 })();

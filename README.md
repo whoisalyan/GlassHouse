@@ -18,14 +18,29 @@ A free, client-side privacy and network diagnostic tool. It shows visitors exact
 - **Save report as PDF** — via the browser's native print-to-PDF (no bundled PDF library).
 
 ### Tools page
+
+12 utilities in three categories:
+
+**Passwords & credentials**
 - **Password generator & strength checker** — `crypto.getRandomValues()`-based generator (not `Math.random()`) with configurable length/character sets, plus a custom rule-based strength estimate (entropy + common-password/sequence/repeat penalties). Nothing typed or generated ever leaves the tab.
+- **Pwned Password checker** — k-anonymity check against HaveIBeenPwned's free, key-less, CORS-enabled range API. Password is SHA-1 hashed in-browser; only a 5-character hash prefix is ever sent.
+- **Hash generator & checksum verifier** — SHA-1/256/384/512 of pasted text or a local file via native `crypto.subtle.digest()`. No MD5 (deliberately — no bundled implementation for a legacy algorithm the browser doesn't provide natively). Zero network calls.
+
+**Site & header security**
 - **Security headers analyzer** — fetches a user-provided URL and reports `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, and more. Honestly labeled: most sites will show as unreadable, since CORS only exposes headers a server explicitly lists via `Access-Control-Expose-Headers` — this is disclosed in the UI, not hidden.
+- **CSP builder & analyzer** — paste a policy to flag `unsafe-inline`/`unsafe-eval`/wildcard sources and missing directives, or build one from common directives. Zero network calls; explicitly notes it can't verify real server behavior.
+- **JWT decoder & inspector** — decodes header/payload, flags `alg: none` and expired/missing `exp`. Explicitly labeled as decode-only — never verifies the signature. Zero network calls.
+
+**Network & domain**
 - **Domain / IP lookup** — the same free, key-less, CORS-enabled registry (`ipwho.is`) used for the home page's self-lookup, applied to any domain or IP you enter.
+- **Email / domain security checker** — SPF, DMARC, MX, and optional-selector DKIM lookups via the same DNS-over-HTTPS technique as the resolver check below (shared, type-parametrized helper functions).
 - **DNS-over-HTTPS resolver check** — queries Cloudflare's and Google's public DoH resolvers for a hostname and compares answers. Explicitly labeled as *not* a DNS leak test (a real one needs a backend logging which resolver queried it — not possible from a static, backend-less site).
+- **CIDR / subnet calculator** — network/broadcast address, subnet mask, usable host range from an IP/prefix. Pure arithmetic, zero network calls.
+- **URL / phishing heuristic inspector** — flags raw-IP hosts, punycode/homograph domains, disguised userinfo (`@`) tricks, known shorteners, and more. Explicitly framed as signals to review, not a verdict.
 - **Local network service scanner** — opt-in, consent-gated probe of a user-specified subnet/port range for responding web services. Because the site is served over HTTPS, this is blocked by browser mixed-content protection in the vast majority of real-world cases — the tool detects and discloses that outcome rather than presenting a false "empty network" result.
 
 ### FAQ page
-- **32 question/answer pairs** covering exactly what each check and tool does, its accuracy, and its limitations — including honest answers about the security-headers CORS limitation, the DoH check's scope, and why the network scanner is expected to show "blocked" on this HTTPS site.
+- **39 question/answer pairs** covering exactly what each check and tool does, its accuracy, and its limitations — including honest answers about the security-headers CORS limitation, the DoH check's scope, why the network scanner is expected to show "blocked" on this HTTPS site, and the caveats for the 7 tools added after the first round (Pwned Password checker, hash generator, JWT decoder, email/domain security checker, CIDR calculator, URL inspector, CSP analyzer).
 
 ## Stack
 
